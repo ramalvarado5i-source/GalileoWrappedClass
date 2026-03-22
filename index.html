@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Section Galileo 2025 — Class Wrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --sage:#5c6b4a; --sage-lt:#7a8c66; --sage-dk:#3d4a30;
+  --cream:#f2ede0; --paper:#f7f3e8; --paper2:#ede8d8;
+  --tan:#c8b898; --warm:#e8dfc8; --cobalt:#2a4db5;
+  --gold:#c8a840; --pink:#e8948a;
+  --text-dk:#2a2218; --text-md:#4a3e2e; --text-lt:#7a6e5e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:#a8b4a0;font-family:'Libre Baskerville',Georgia,serif;touch-action:none;-webkit-font-smoothing:antialiased;color:var(--text-dk);width:100vw;height:100vh;overflow:hidden;}
+
+/* SCENE BG */
+.scenebg{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#c8cdc0 0%,#b4bca8 20%,#8a9c78 42%,#6a8058 62%,#4a6038 100%);}
+.scenebg::after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.07'/%3E%3C/svg%3E");pointer-events:none;}
+.mountain{position:absolute;left:0;right:0;pointer-events:none;z-index:1;}
+.grain{position:absolute;inset:0;z-index:3;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E");}
+
+/* PROGRESS */
+#pBars{position:fixed;top:13px;left:13px;right:13px;display:flex;gap:4px;z-index:100;}
+.pseg{flex:1;height:3px;background:rgba(90,80,60,0.22);border-radius:2px;overflow:hidden;}
+.pfill{height:100%;background:var(--sage);width:0%;transition:none;}
+
+/* CARDS */
+#story{position:fixed;inset:0;z-index:10;}
+.card{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:transform,opacity;overflow:hidden;}
+.card.active{opacity:1;pointer-events:auto;}
+
+/* PAPER COMPONENTS */
+.notepad{background:var(--paper);border-radius:4px;position:relative;box-shadow:0 6px 24px rgba(0,0,0,0.18),0 1px 4px rgba(0,0,0,0.1);}
+.notepad-lines{background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(180,200,220,0.42) 27px,rgba(180,200,220,0.42) 28px);background-size:100% 28px;}
+.notepad-spiral{position:absolute;left:-10px;top:14px;bottom:14px;width:20px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;}
+.spiral-ring{width:14px;height:14px;border-radius:50%;border:2px solid var(--tan);background:var(--paper2);box-shadow:inset 0 1px 2px rgba(0,0,0,0.1);}
+.torn-edge{position:absolute;left:0;top:0;bottom:0;width:18px;background:var(--paper);clip-path:polygon(0 0,18px 0,18px 3%,14px 5%,18px 8%,14px 11%,18px 14%,14px 17%,18px 20%,14px 23%,18px 26%,14px 29%,18px 32%,14px 35%,18px 38%,14px 41%,18px 44%,14px 47%,18px 50%,14px 53%,18px 56%,14px 59%,18px 62%,14px 65%,18px 68%,14px 71%,18px 74%,14px 77%,18px 80%,14px 83%,18px 86%,14px 89%,18px 92%,14px 95%,18px 98%,18px 100%,0 100%);border-right:1px dashed rgba(180,160,120,0.4);}
+.folder{background:var(--sage);border-radius:0 0 12px 12px;position:relative;box-shadow:0 8px 32px rgba(0,0,0,0.22),0 2px 6px rgba(0,0,0,0.12);}
+.folder-tabs{position:absolute;top:-36px;left:0;right:0;display:flex;gap:6px;}
+.folder-tab{flex:1;height:36px;background:var(--sage);border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;color:rgba(242,237,224,0.6);text-transform:uppercase;}
+.folder-tab.act{background:var(--sage-lt);color:var(--cream);}
+
+/* CONTROLS */
+#ctrl{position:fixed;bottom:20px;left:20px;right:20px;z-index:100;display:flex;align-items:center;justify-content:space-between;pointer-events:none;}
+.cbtn{pointer-events:auto;background:rgba(242,237,224,0.82);backdrop-filter:blur(8px);border:1.5px solid var(--tan);border-radius:50px;padding:9px 18px;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--text-md);letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background 0.2s,transform 0.1s;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.cbtn:active{transform:scale(0.93);}
+.cbtn.hide{opacity:0;pointer-events:none;}
+#mBtn{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(242,237,224,0.82);backdrop-filter:blur(8px);border:1.5px solid var(--tan);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.2s,transform 0.1s;box-shadow:0 2px 8px rgba(0,0,0,0.1);color:var(--sage);}
+#mBtn:active{transform:scale(0.87);}
+#mBtn.on{background:var(--sage);color:var(--cream);border-color:var(--sage-dk);}
+
+/* NAV */
+#nav{position:fixed;inset:0;z-index:50;display:flex;}
+#nPrev{width:35%;height:100%;cursor:pointer;}
+#nNext{width:65%;height:100%;cursor:pointer;}
+
+/* ANIMATIONS */
+@keyframes whooshUp{0%{transform:translateY(60px) scale(0.94);opacity:0;}55%{transform:translateY(-8px) scale(1.02);opacity:1;}78%{transform:translateY(4px) scale(0.99);}100%{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes popIn{0%{transform:scale(0.55) rotate(-4deg);opacity:0;}55%{transform:scale(1.08) rotate(0.8deg);opacity:1;}78%{transform:scale(0.97);}100%{transform:scale(1) rotate(0);opacity:1;}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(22px);}100%{opacity:1;transform:translateY(0);}}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes starSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+@keyframes countUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes skelShimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+@keyframes exitL{0%{opacity:1;}100%{opacity:0;}}
+@keyframes enterR{0%{opacity:0;}100%{opacity:1;}}
+@keyframes exitR{0%{opacity:1;}100%{opacity:0;}}
+@keyframes enterL{0%{opacity:0;}100%{opacity:1;}}
+@keyframes kenBurns{0%{transform:scale(1);}100%{transform:scale(1.08);}}
+@keyframes confPop{0%{transform:translateY(0) scale(0) rotate(0deg);opacity:1;}100%{transform:translateY(-160px) scale(1.3) rotate(360deg);opacity:0;}}
+@keyframes envShake{0%{transform:translateX(0) rotate(0);}8%{transform:translateX(-8px) rotate(-3deg);}16%{transform:translateX(8px) rotate(3deg);}24%{transform:translateX(-7px) rotate(-2.5deg) translateY(-3px);}32%{transform:translateX(7px) rotate(2.5deg) translateY(-5px);}40%{transform:translateX(-5px) rotate(-2deg) translateY(-8px);}50%{transform:translateX(5px) rotate(2deg) translateY(-10px);}60%{transform:translateX(-4px) rotate(-1.5deg) translateY(-8px);}70%{transform:translateX(4px) rotate(1.5deg) translateY(-5px);}82%{transform:translateX(-2px) rotate(-1deg) translateY(-3px);}100%{transform:translateX(0) rotate(0) translateY(0);}}
+@keyframes envWobble{0%,100%{transform:rotate(0deg) scale(1);}35%{transform:rotate(-1deg) scale(1.01);}70%{transform:rotate(1deg) scale(1.01);}}
+@keyframes tapPulse{0%,100%{opacity:0.7;}50%{opacity:1;}}
+
+.card.active .awu{animation:whooshUp 0.68s cubic-bezier(0.22,1,0.36,1) forwards;}
+.card.active .api{animation:popIn 0.64s cubic-bezier(0.34,1.56,0.64,1) forwards;}
+.card.active .as1{animation:fadeUp 0.55s ease forwards;animation-delay:0.06s;opacity:0;}
+.card.active .as2{animation:fadeUp 0.55s ease forwards;animation-delay:0.2s;opacity:0;}
+.card.active .as3{animation:fadeUp 0.55s ease forwards;animation-delay:0.36s;opacity:0;}
+.card.active .as4{animation:fadeUp 0.55s ease forwards;animation-delay:0.54s;opacity:0;}
+.card.active .afloat{animation:floatY 5s ease-in-out infinite;}
+
+/* SKELETON */
+.skel{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#3d4a30 0%,#4e6040 20%,#6a8055 40%,#8aaa72 50%,#6a8055 60%,#4e6040 80%,#3d4a30 100%);background-size:200% 100%;animation:skelShimmer 1.6s ease-in-out infinite;transition:opacity 0.4s ease;pointer-events:none;}
+.skel.gone{opacity:0;}
+
+/* ENVELOPE */
+#envStage{perspective:700px;}
+#envFlapEl{transform-style:preserve-3d;backface-visibility:hidden;}
+.card.active #envStage:not(.opened):not(.shaking){animation:envWobble 3.5s ease-in-out infinite;animation-delay:0.8s;}
+#envStage.shaking{animation:envShake 0.72s cubic-bezier(0.36,0.07,0.19,0.97) forwards!important;}
+
+/* KEN BURNS zoom on photo slides */
+.kb-img{animation:kenBurns 7s ease-out forwards;}
+/* STU ZOOM on student slides */
+.stu-zoom img{animation:kenBurns 7s ease-out forwards;}
+
+/* PHOTO WALL */
+.photo-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px;}
+.stu-cell{position:relative;border-radius:8px;overflow:hidden;background:var(--sage-dk);aspect-ratio:3/4;cursor:pointer;}
+.stu-cell img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 0.4s ease;}
+.stu-cell .stu-name{position:absolute;bottom:0;left:0;right:0;padding:4px 4px 5px;background:linear-gradient(to top,rgba(0,0,0,0.72) 0%,transparent 100%);font-family:'DM Mono',monospace;font-size:7px;color:#fff;letter-spacing:0.04em;text-align:center;text-transform:uppercase;line-height:1.2;}
+.stu-initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:rgba(242,237,224,0.5);}
+/* TYPEWRITER */
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.tw-cursor{display:inline-block;width:2px;height:1em;background:var(--text-dk);margin-left:2px;vertical-align:text-bottom;animation:blink 0.8s step-end infinite;}
+.tw-note{min-height:1.2em;}
+</style>
+</head>
+<body>
+
+<!-- Progress bars -->
+<div id="pBars"></div>
+<div id="slideCounter" style="position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:100;font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.38);letter-spacing:0.1em;pointer-events:none;"></div>
+
+
+<!-- Story -->
+<div id="story">
+
+<!-- ═══ SLIDE 0: INTRO ═══ -->
+<section class="card active" data-id="0">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:26%;" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0,120 L0,82 Q40,22 80,60 Q110,10 140,55 Q170,5 200,50 Q230,8 260,55 Q290,15 320,60 Q360,20 400,75 L400,120 Z" fill="rgba(90,80,60,0.18)"/><path d="M0,120 L0,90 Q50,45 90,75 Q120,35 155,70 Q185,30 215,68 Q245,25 280,68 Q310,40 340,72 Q370,45 400,80 L400,120 Z" fill="rgba(80,100,70,0.25)"/></svg>
+
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;padding:2rem 1.8rem;">
+    <!-- Binder clip -->
+    <svg class="as1" viewBox="0 0 38 28" style="width:38px;margin-bottom:-4px;position:relative;z-index:6;">
+      <rect x="6" y="12" width="26" height="14" rx="2" fill="#d4aa60" stroke="#b8903a" stroke-width="0.8"/>
+      <rect x="12" y="0" width="14" height="14" rx="2" fill="#d4aa60" stroke="#b8903a" stroke-width="0.8"/>
+      <rect x="15" y="2" width="8" height="10" rx="1" fill="#c89a40"/>
+      <circle cx="19" cy="7" r="2.5" fill="#b8903a" opacity="0.6"/>
+    </svg>
+    <!-- Notepad — wider so all three lines fit comfortably -->
+    <div class="notepad notepad-lines awu" style="width:min(340px,92vw);padding:1.6rem 1.8rem 1.8rem 2.4rem;position:relative;transform:rotate(-1.5deg);">
+      <div class="notepad-spiral"><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div></div>
+      <div class="torn-edge"></div>
+      <h1 style="font-family:'Libre Baskerville',serif;font-weight:700;font-size:clamp(1.9rem,8vw,2.7rem);color:var(--cobalt);line-height:1.05;margin-bottom:4px;">GALILEO<br/>2025<br/>WRAPPED</h1>
+      <span style="position:absolute;top:14px;right:18px;font-size:1.2rem;color:var(--pink);animation:starSpin 6s linear infinite;">✳</span>
+      <span style="position:absolute;bottom:32px;right:14px;font-size:1rem;color:var(--gold);animation:starSpin 9s linear infinite reverse;">★</span>
+      <p style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-lt);letter-spacing:0.12em;margin-top:1rem;">A year in stories · Sir Ram · 2025</p>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ═══ SLIDE 1: DEDICATION ═══ -->
+<section class="card" data-id="1">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:24%;" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0,110 L0,78 Q55,32 95,65 Q135,10 175,58 Q210,18 250,62 Q288,22 325,64 Q360,38 400,72 L400,110 Z" fill="rgba(80,100,70,0.2)"/></svg>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2.5rem;text-align:center;">
+    <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:rgba(242,237,224,0.4);margin-bottom:1.4rem;">Section Galileo · 2025</p>
+    <p style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:clamp(1.4rem,6vw,2rem);color:var(--cream);line-height:1.55;">"To Section Galileo 2025 —<br/>this one's for you."</p>
+    <div style="width:40px;height:1.5px;background:rgba(242,237,224,0.3);margin:1.4rem auto;"></div>
+    <p style="font-family:'Caveat',cursive;font-size:1rem;color:rgba(242,237,224,0.55);">— Sir Ram</p>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ═══ SLIDE 2: HOW IT STARTED — Group Photo ═══ -->
+<section class="card" data-id="2">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:24%;" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0,110 L0,78 Q55,32 95,65 Q135,10 175,58 Q210,18 250,62 Q288,22 325,64 Q360,38 400,72 L400,110 Z" fill="rgba(80,100,70,0.2)"/></svg>
+
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 2rem 5rem;">
+    <div class="as1" style="position:relative;width:min(280px,80vw);">
+      <!-- Tape -->
+      <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:52px;height:18px;background:rgba(242,237,224,0.55);border-radius:2px;z-index:10;box-shadow:0 1px 3px rgba(0,0,0,0.12);"></div>
+      <!-- Polaroid -->
+      <div style="background:#fff;padding:10px 10px 38px 10px;box-shadow:0 8px 32px rgba(0,0,0,0.28),0 2px 8px rgba(0,0,0,0.14);transform:rotate(-2deg);border-radius:2px;">
+        <div style="position:relative;width:100%;padding-bottom:90%;overflow:hidden;background:var(--sage-dk);border-radius:1px;cursor:pointer;" onclick="zoomImg(document.getElementById('groupImg').src)">
+          <div class="skel" id="groupSkel"></div>
+          <img id="groupImg" src="https://drive.google.com/thumbnail?id=1jfpKpK2ZFE6GlqZkpTiEn9o50IbNOXc6&sz=w800" alt="Section Galileo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.5s ease;" onload="iLoad(this,'groupSkel')" onerror="iErr(this,'groupSkel')"/>
+        </div>
+        <div style="padding-top:10px;text-align:center;">
+          <p style="font-family:'Caveat',cursive;font-size:1.05rem;color:#3a2a10;font-weight:600;">Section Galileo</p>
+          <p style="font-family:'DM Mono',monospace;font-size:9px;color:#8a7050;letter-spacing:0.1em;margin-top:3px;">Class of 2025</p>
+        </div>
+      </div>
+      <span style="position:absolute;bottom:-16px;right:-12px;font-size:1.3rem;color:var(--gold);animation:starSpin 9s linear infinite;pointer-events:none;">★</span>
+      <span style="position:absolute;top:-20px;left:-10px;font-size:1rem;color:var(--pink);animation:starSpin 7s linear infinite reverse;pointer-events:none;">✳</span>
+    </div>
+    <div class="as3" style="margin-top:1.6rem;text-align:center;">
+      <p style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:1rem;color:rgba(242,237,224,0.75);">how it all started…</p>
+    </div>
+  </div>
+  <div class="grain"></div>
+</section>
+
+<!-- ═══ SLIDE 3: JANUARY TITLE ═══ -->
+<section class="card" data-id="3">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:26%;" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0,110 L0,78 Q48,35 88,68 Q128,14 168,62 Q205,20 248,65 Q282,25 320,68 Q358,38 400,72 L400,110 Z" fill="rgba(70,90,55,0.2)"/></svg>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:2.5rem 1.6rem;">
+    <div style="position:relative;margin-top:2rem;">
+      <div class="folder-tabs as1"><div class="folder-tab act">January</div><div class="folder-tab">2025</div><div class="folder-tab">Memories</div></div>
+      <div class="folder awu" style="padding:2rem 1.6rem 2.4rem;text-align:center;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(242,237,224,0.45);margin-bottom:0.8rem;">Section Galileo · 2025</p>
+        <h1 style="font-family:'Libre Baskerville',serif;font-weight:900;font-style:italic;font-size:clamp(3.5rem,16vw,5.5rem);color:var(--cream);line-height:0.95;letter-spacing:-0.02em;text-shadow:0 4px 24px rgba(0,0,0,0.3);">January</h1>
+        <div style="width:60px;height:3px;background:var(--gold);margin:1.2rem auto 0;border-radius:2px;"></div>
+        <span style="position:absolute;top:16px;right:20px;font-size:1.3rem;color:var(--gold);animation:starSpin 8s linear infinite;">★</span>
+        <span style="position:absolute;bottom:20px;right:28px;font-size:1rem;color:var(--pink);animation:starSpin 6s linear infinite reverse;">✳</span>
+      </div>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 4: PHOTO JAN1 ═══ -->
+<section class="card" data-id="4">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_jan1"></div>
+      <img id="img_jan1" src="https://drive.google.com/thumbnail?id=1bwKXhkh92TtlqKkqndqU3qeSbdNR4N0M&sz=w800" alt="January 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_jan1')" onerror="iErr(this,'sk_jan1')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">January 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn1" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">This was our first day of class. Nagulat ako sa energy niyo during our BINGO game. I honestly didn't expect you to be that active. As a socially awkward person, nahirapan akong magpanggap na confident in front of you. But I had to.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 5: PHOTO JAN2 ═══ -->
+<section class="card" data-id="5">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_jan2"></div>
+      <img id="img_jan2" src="https://drive.google.com/thumbnail?id=1WosdIJmf14V66HSBxWx2gsaQr0MoB_m4&sz=w800" alt="January 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_jan2')" onerror="iErr(this,'sk_jan2')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">January 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn2" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">I must admit, I was anxious about how I should portray myself to you. Gusto kong maging comfortable kayo sa akin, but I was also afraid that if I became too soft, baka ma-cross ang boundaries. So I tried to be strict. At that time, I thought that was the only way for you to respect me.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 6: PHOTO JAN3 ═══ -->
+<section class="card" data-id="6">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_jan3"></div>
+      <img id="img_jan3" src="https://drive.google.com/thumbnail?id=19EjSZyCGo-UXf0cMu-j-RouJjgzSbjm-&sz=w800" alt="January 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_jan3')" onerror="iErr(this,'sk_jan3')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">January 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn3" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">It took me several days to realize that some of you were actually afraid of me. You all seemed distant, and ayaw ko na ganoon tayo. I didn't want to be a teacher that you feared. I wanted to be someone you could learn from, someone you could feel safe with inside the classroom.
+
+That was the moment I started trying harder to connect with you.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+
+<!-- ═══ SLIDE 7: FEBRUARY TITLE ═══ -->
+<section class="card" data-id="7">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:26%;" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0,110 L0,78 Q48,35 88,68 Q128,14 168,62 Q205,20 248,65 Q282,25 320,68 Q358,38 400,72 L400,110 Z" fill="rgba(70,90,55,0.2)"/></svg>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:2.5rem 1.6rem;">
+    <div style="position:relative;margin-top:2rem;">
+      <div class="folder-tabs as1"><div class="folder-tab act">February</div><div class="folder-tab">2025</div><div class="folder-tab">Memories</div></div>
+      <div class="folder awu" style="padding:2rem 1.6rem 2.4rem;text-align:center;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(242,237,224,0.45);margin-bottom:0.8rem;">Section Galileo · 2025</p>
+        <h1 style="font-family:'Libre Baskerville',serif;font-weight:900;font-style:italic;font-size:clamp(3.5rem,16vw,5.5rem);color:var(--cream);line-height:0.95;letter-spacing:-0.02em;text-shadow:0 4px 24px rgba(0,0,0,0.3);">February</h1>
+        <div style="width:60px;height:3px;background:var(--gold);margin:1.2rem auto 0;border-radius:2px;"></div>
+        <span style="position:absolute;top:16px;right:20px;font-size:1.3rem;color:var(--gold);animation:starSpin 8s linear infinite;">★</span>
+        <span style="position:absolute;bottom:20px;right:28px;font-size:1rem;color:var(--pink);animation:starSpin 6s linear infinite reverse;">✳</span>
+      </div>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 8: PHOTO FEB1 ═══ -->
+<section class="card" data-id="8">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_feb1"></div>
+      <img id="img_feb1" src="https://drive.google.com/thumbnail?id=1EHJtU1xIGkZL8eUWO6_9WO7Biav4C2vl&sz=w800" alt="February 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_feb1')" onerror="iErr(this,'sk_feb1')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">February 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn4" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">This was the time when I started thinking of ways to make our class more alive. Nagdala ako ng props and activities just to catch your attention. I wasn't even sure if it would work.
+
+But seeing you laugh, participate, and enjoy the activity made me realize something important: students really do learn best when they are happy.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 9: PHOTO FEB2 ═══ -->
+<section class="card" data-id="9">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_feb2"></div>
+      <img id="img_feb2" src="https://drive.google.com/thumbnail?id=19BuOcLSBMNS0BB8B_DhTfyYvHKwm3tRH&sz=w800" alt="February 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_feb2')" onerror="iErr(this,'sk_feb2')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">February 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn5" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">This was also the time when I could finally look straight into your eyes while teaching. Dito ko na naramdaman na slowly, something was changing between us. I tried so hard to make you laugh with my humor — kahit minsan sobrang corny na talaga. But every time I heard you laugh, I knew that little by little, we were becoming more comfortable with each other.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 10: PHOTO FEB3 ═══ -->
+<section class="card" data-id="10">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_feb3"></div>
+      <img id="img_feb3" src="https://drive.google.com/thumbnail?id=1ubLo7g5DdLFm8V8dvKRg8uwLuMafk1yX&sz=w800" alt="February 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_feb3')" onerror="iErr(this,'sk_feb3')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">February 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn6" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">This was your awarding day. Kahit classroom lang ang venue, ramdam ko kung gaano kayo kasaya that day. Some of you were nervous about the results, but in the end, all of you passed.
+
+And honestly, seeing your smiles that day reminded me that sometimes the most meaningful victories are not the certificates, but the effort that led you there.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 11: PHOTO FEB4 ═══ -->
+<section class="card" data-id="11">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_feb4"></div>
+      <img id="img_feb4" src="https://drive.google.com/thumbnail?id=1GKX4cDPtM83VqLG80ZLmnsoymoAUFYB2&sz=w800" alt="February 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_feb4')" onerror="iErr(this,'sk_feb4')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">February 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn7" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">Ang gagaling niyo, to be honest. I saw so much potential in each of you. I hope you continue to work hard — not for the approval of other people, but for yourselves. Because the most important competition in life is not with others. It is with the person you were yesterday.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 12: PHOTO FEB5 ═══ -->
+<section class="card" data-id="12">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_feb5"></div>
+      <img id="img_feb5" src="https://drive.google.com/thumbnail?id=1dKA9yvUgcE6eQ92-8C0jH47Q8LKJYHov&sz=w800" alt="February 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_feb5')" onerror="iErr(this,'sk_feb5')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">February 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn8" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">May ibang masaya, may ibang malungkot that day. And that's okay. Life doesn't always give us the results we expect. Sometimes we try our best and still fall short. But what made me proud that day was seeing how you comforted each other. That moment reminded me that kindness and empathy are things that matter far more than grades.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 13: PHOTO FEB6 ═══ -->
+<section class="card" data-id="13">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_feb6"></div>
+      <img id="img_feb6" src="https://drive.google.com/thumbnail?id=1NjP4xQUITN517UIQvo8YMp3uUaIy63QQ&sz=w800" alt="February 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_feb6')" onerror="iErr(this,'sk_feb6')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">February 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn9" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">This was our second group photo, I think. By this time, kilala niyo na ako somehow. But to be honest, I was still trying to memorize all your names. May konting distance pa rin sa pagitan natin, because I knew I hadn't talked to each of you personally yet. But slowly, little by little, our classroom started to feel less like a class… and more like a family.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+
+<!-- ═══ SLIDE 14: MARCH TITLE ═══ -->
+<section class="card" data-id="14">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:26%;" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0,110 L0,78 Q48,35 88,68 Q128,14 168,62 Q205,20 248,65 Q282,25 320,68 Q358,38 400,72 L400,110 Z" fill="rgba(70,90,55,0.2)"/></svg>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:2.5rem 1.6rem;">
+    <div style="position:relative;margin-top:2rem;">
+      <div class="folder-tabs as1"><div class="folder-tab act">March</div><div class="folder-tab">2025</div><div class="folder-tab">Memories</div></div>
+      <div class="folder awu" style="padding:2rem 1.6rem 2.4rem;text-align:center;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(242,237,224,0.45);margin-bottom:0.8rem;">Section Galileo · 2025</p>
+        <h1 style="font-family:'Libre Baskerville',serif;font-weight:900;font-style:italic;font-size:clamp(3.5rem,16vw,5.5rem);color:var(--cream);line-height:0.95;letter-spacing:-0.02em;text-shadow:0 4px 24px rgba(0,0,0,0.3);">March</h1>
+        <div style="width:60px;height:3px;background:var(--gold);margin:1.2rem auto 0;border-radius:2px;"></div>
+        <span style="position:absolute;top:16px;right:20px;font-size:1.3rem;color:var(--gold);animation:starSpin 8s linear infinite;">★</span>
+        <span style="position:absolute;bottom:20px;right:28px;font-size:1rem;color:var(--pink);animation:starSpin 6s linear infinite reverse;">✳</span>
+      </div>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 15: PHOTO MAR1 ═══ -->
+<section class="card" data-id="15">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_mar1"></div>
+      <img id="img_mar1" src="https://drive.google.com/thumbnail?id=1DrUJML4ZWDWfiefNZtEd06NlX8R084SO&sz=w800" alt="March 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_mar1')" onerror="iErr(this,'sk_mar1')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">March 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn10" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">This was during your robotics exhibit. Ramdam ko yung pagod at frustration niyo sa non-working robots. Dito rin kayo nagsimulang mag-open up sa akin about the pressure you were feeling from academics. I could see that some of you were tired — not just physically, but emotionally too.
+
+But I want you to know something I didn't say clearly that day: I was proud of you. Building those robots on your own was already an achievement.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 16: PHOTO MAR2 ═══ -->
+<section class="card" data-id="16">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_mar2"></div>
+      <img id="img_mar2" src="https://drive.google.com/thumbnail?id=13VcdgdtGyP3D4VDDPIZjkm67Bt1mKBQd&sz=w800" alt="March 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_mar2')" onerror="iErr(this,'sk_mar2')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">March 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn11" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">Basagan ng itlog. Through this activity, I discovered how competitive you are. And that's actually a good thing. Competition can push you to become better. But I hope you remember one thing as you grow older: Never bring others down just to lift yourself up. Real success does not require stepping on someone else.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 17: PHOTO MAR3 ═══ -->
+<section class="card" data-id="17">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_mar3"></div>
+      <img id="img_mar3" src="https://drive.google.com/thumbnail?id=1ubn_bHIwCK4RWxOi-qKVNmDowHV1Dmeq&sz=w800" alt="March 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_mar3')" onerror="iErr(this,'sk_mar3')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">March 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn12" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">Anyway, life will continue to give you many experiences. Some will be happy. Some will be difficult. But every experience carries a lesson. And sometimes, the hardest experiences are the ones that teach us the most.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 18: PHOTO MAR4 ═══ -->
+<section class="card" data-id="18">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_mar4"></div>
+      <img id="img_mar4" src="https://drive.google.com/thumbnail?id=1UaTy0eM6uGqzYGiKZrWOORE-w3a_Z-mf&sz=w800" alt="March 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_mar4')" onerror="iErr(this,'sk_mar4')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">March 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn13" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">Exam day. Dinala niyo ako sa chika-chika ah. Nahirapan tuloy akong maging strict. To be honest, I was planning to be very strict that day because it was an exam. But then I remembered something: I was once a student too. Napagdaanan ko rin lahat ng iyon — the stress, the pressure, the nervousness before exams.
+
+So instead of adding more pressure, I decided to trust you. But remember this: cheating will never be okay. Integrity will always matter more than scores.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 19: PHOTO MAR5 ═══ -->
+<section class="card" data-id="19">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_mar5"></div>
+      <img id="img_mar5" src="https://drive.google.com/thumbnail?id=1GG1r6ecHcp48zi0-le0MPbYcd6otpeWx&sz=w800" alt="March 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_mar5')" onerror="iErr(this,'sk_mar5')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">March 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn14" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">To my boys, I hope you continue to be expressive. There is nothing wrong with being honest about what you feel. I can see the strong bond you have with each other. Please continue to protect and respect the girls — just as you would protect and respect your mothers or sisters.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+<!-- ═══ SLIDE 20: PHOTO MAR6 ═══ -->
+<section class="card" data-id="20">
+  <div class="scenebg"></div>
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;">
+    <!-- Full photo -->
+    <div style="flex:1;min-height:0;position:relative;margin:0.7rem 0.7rem 0;border-radius:16px 16px 0 0;overflow:hidden;background:var(--sage-dk);">
+      <div class="skel" id="sk_mar6"></div>
+      <img id="img_mar6" src="https://drive.google.com/thumbnail?id=1Z5XdKpGleuoZO5zvsGAYs4Ag2aHxrfsA&sz=w800" alt="March 2025"
+        class="kb-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
+        onload="iLoad(this,'sk_mar6')" onerror="iErr(this,'sk_mar6')"/>
+      <!-- Top caption badge -->
+      <div class="as1" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.38);backdrop-filter:blur(4px);border-radius:20px;padding:4px 12px;pointer-events:none;">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(242,237,224,0.88);letter-spacing:0.1em;text-transform:uppercase;">March 2025</p>
+      </div>
+    </div>
+    <!-- Sticky note caption at bottom -->
+    <div class="as2" style="flex-shrink:0;margin:0 0.7rem 5rem;background:var(--paper);border-radius:0 0 16px 16px;padding:12px 16px 14px;box-shadow:0 4px 16px rgba(0,0,0,0.14);position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 4px,var(--tan) 4px,var(--tan) 5px);opacity:0.5;"></div>
+      <p class="tw-note" id="twn15" style="font-family:'Caveat',cursive;font-size:1.05rem;color:var(--text-dk);line-height:1.55;">To my girls, continue to enjoy and experience your high school life. Have fun, laugh, and create memories together. Because someday, when you reach college or adulthood, you might find yourselves looking back at these moments.
+
+I hope you continue to respect one another. People have different sensitivities, so be mindful of your words and actions. Treat each other kindly and keep building beautiful memories together.</p>
+      <p style="font-family:'DM Mono',monospace;font-size:8px;color:var(--text-lt);margin-top:5px;letter-spacing:0.08em;">Section Galileo · 2025</p>
+    </div>
+  </div>
+    <div class="grain"></div>
+</section>
+
+
+<!-- ═══ SLIDE 21: ENVELOPE (sealed) ═══ -->
+<section class="card" data-id="21" id="envCard" style="padding:0;">
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,#c8c0b0 0%,#b0b8a8 35%,#7a9068 60%,#5a7850 100%);z-index:0;"></div>
+  <div style="position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url('data:image/svg+xml,%3Csvg viewBox=%220 0 512 512%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22g%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.72%22 numOctaves=%224%22/%3E%3CfeColorMatrix type=%22saturate%22 values=%220%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23g)%22 opacity=%220.08%22/%3E%3C/svg%3E');"></div>
+  <svg style="position:absolute;bottom:18%;left:0;right:0;width:100%;z-index:1;pointer-events:none;" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0,90 L0,62 Q60,22 100,55 Q145,8 185,52 Q220,10 260,55 Q295,18 335,58 Q368,30 400,65 L400,90 Z" fill="rgba(60,80,50,0.25)"/></svg>
+
+  <div id="envScene" style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:1.5rem;">
+    <h2 id="envHeading" style="font-family:'Libre Baskerville',serif;font-weight:700;font-size:clamp(1.9rem,7.5vw,2.5rem);color:#e8d8b0;text-align:center;line-height:1.15;margin-bottom:1.8rem;text-shadow:0 2px 12px rgba(0,0,0,0.15);transition:opacity 0.4s ease,transform 0.4s ease;">
+      A Letter<br/>from Sir Ram
+    </h2>
+    <div id="envStage" style="position:relative;width:min(300px,78vw);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;" onclick="openEnv()">
+      <!-- Letter peek -->
+      <div id="envLetterEl" style="position:absolute;left:50%;transform:translateX(-50%) translateY(20px);width:82%;bottom:32px;z-index:1;opacity:0;pointer-events:none;transition:transform 0.65s cubic-bezier(0.22,1,0.36,1),opacity 0.3s ease;">
+        <div style="background:#fff;border-radius:3px 3px 2px 2px;box-shadow:0 3px 12px rgba(0,0,0,0.12);overflow:hidden;">
+          <div style="background:#e8e8e8;height:16px;display:flex;align-items:center;justify-content:center;gap:9px;"><div style="width:7px;height:7px;border-radius:50%;background:#ccc;"></div><div style="width:7px;height:7px;border-radius:50%;background:#ccc;"></div><div style="width:7px;height:7px;border-radius:50%;background:#ccc;"></div><div style="width:7px;height:7px;border-radius:50%;background:#ccc;"></div></div>
+          <div style="height:36px;background:#fff;background-image:repeating-linear-gradient(transparent,transparent 22px,#d8e8f5 22px,#d8e8f5 23px);background-size:100% 23px;"></div>
+        </div>
+      </div>
+      <!-- Envelope body -->
+      <div style="position:relative;z-index:2;">
+        <svg viewBox="0 0 300 205" xmlns="http://www.w3.org/2000/svg" style="width:100%;filter:drop-shadow(0 10px 32px rgba(0,0,0,0.28));display:block;">
+          <defs><linearGradient id="ebg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f0ece4"/></linearGradient></defs>
+          <rect x="0" y="0" width="300" height="205" rx="6" fill="url(#ebg)" stroke="#ddd8cc" stroke-width="0.8"/>
+          <path d="M0,0 L0,205 L150,122 Z" fill="rgba(0,0,0,0.038)"/>
+          <path d="M300,0 L300,205 L150,122 Z" fill="rgba(0,0,0,0.038)"/>
+          <path d="M0,205 L300,205 L150,122 Z" fill="rgba(0,0,0,0.048)"/>
+          <line x1="0" y1="205" x2="150" y2="122" stroke="#ccc" stroke-width="0.5" opacity="0.55"/>
+          <line x1="300" y1="205" x2="150" y2="122" stroke="#ccc" stroke-width="0.5" opacity="0.55"/>
+        </svg>
+      </div>
+      <!-- Flap -->
+      <div id="envFlapEl" style="position:absolute;top:0;left:0;right:0;z-index:3;transform-origin:center top;transform:rotateX(0deg);transition:transform 0.72s cubic-bezier(0.4,0,0.2,1);pointer-events:none;">
+        <svg viewBox="0 0 300 112" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;overflow:visible;">
+          <defs><linearGradient id="flg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8f5ee"/><stop offset="100%" stop-color="#e5dfd4"/></linearGradient></defs>
+          <path d="M0,0 L300,0 L150,100 Z" fill="url(#flg)" stroke="#ddd8cc" stroke-width="0.8"/>
+          <path d="M0,0 L300,0 L150,100 Z" fill="rgba(0,0,0,0.035)"/>
+        </svg>
+      </div>
+    </div>
+    <div id="tapHint" style="margin-top:22px;text-align:center;transition:opacity 0.4s;">
+      <p style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:1rem;color:rgba(232,216,176,0.88);animation:tapPulse 2s ease-in-out infinite;">tap to open</p>
+      <div style="margin-top:7px;display:flex;align-items:center;justify-content:center;gap:7px;"><div style="width:20px;height:1px;background:rgba(232,216,176,0.35);"></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(232,216,176,0.55)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg><div style="width:20px;height:1px;background:rgba(232,216,176,0.35);"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SLIDE 22: OPEN LETTER ═══ -->
+<section class="card" data-id="22" style="padding:0;">
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,#c8c0b0 0%,#b0b8a8 35%,#7a9068 60%,#5a7850 100%);z-index:0;"></div>
+  <div style="position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url('data:image/svg+xml,%3Csvg viewBox=%220 0 512 512%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22g2%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.72%22 numOctaves=%224%22/%3E%3CfeColorMatrix type=%22saturate%22 values=%220%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23g2)%22 opacity=%220.08%22/%3E%3C/svg%3E');"></div>
+  <svg style="position:absolute;bottom:16%;left:0;right:0;width:100%;z-index:1;pointer-events:none;" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0,90 L0,62 Q60,22 100,55 Q145,8 185,52 Q220,10 260,55 Q295,18 335,58 Q368,30 400,65 L400,90 Z" fill="rgba(60,80,50,0.25)"/></svg>
+
+  <!-- ── LAYER 1: Open envelope — sits in the centre of the background ── -->
+  <div style="position:absolute;inset:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4rem;">
+    <div style="position:relative;width:min(260px,70vw);">
+      <div style="position:absolute;top:0;left:0;right:0;z-index:1;transform-origin:center bottom;transform:rotateX(-175deg);perspective:600px;">
+        <svg viewBox="0 0 260 97" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+          <defs><linearGradient id="flg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8e2d8"/><stop offset="100%" stop-color="#d8d0c4"/></linearGradient></defs>
+          <path d="M0,0 L260,0 L130,86 Z" fill="url(#flg2)" stroke="#d8d0c4" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <svg viewBox="0 0 260 178" xmlns="http://www.w3.org/2000/svg" style="width:100%;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.28));display:block;position:relative;z-index:2;">
+        <defs><linearGradient id="ebg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f0ece4"/></linearGradient></defs>
+        <rect x="0" y="0" width="260" height="178" rx="5" fill="url(#ebg2)" stroke="#ddd8cc" stroke-width="0.8"/>
+        <path d="M0,0 L0,178 L130,106 Z" fill="rgba(0,0,0,0.038)"/>
+        <path d="M260,0 L260,178 L130,106 Z" fill="rgba(0,0,0,0.038)"/>
+        <path d="M0,178 L260,178 L130,106 Z" fill="rgba(0,0,0,0.046)"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ── LAYER 2: Full-screen letter overlay — flies up from envelope ── -->
+  <div id="openLetter" style="
+    position:absolute;
+    inset:0;
+    z-index:6;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:1rem 1rem 4rem;
+    opacity:0;
+    transform:translateY(100%);
+    transition:transform 0.85s cubic-bezier(0.22,1,0.36,1), opacity 0.5s ease;
+    pointer-events:none;
+  ">
+    <!-- Dark scrim so text always pops -->
+    <div style="position:absolute;inset:0;background:rgba(28,20,8,0.58);pointer-events:none;"></div>
+
+    <!-- Letter card — wide, non-scrollable, all text visible at once -->
+    <div style="
+      position:relative;
+      z-index:2;
+      width:min(96vw,420px);
+      border-radius:6px 6px 3px 3px;
+      box-shadow:0 16px 48px rgba(0,0,0,0.5),0 4px 12px rgba(0,0,0,0.28);
+      overflow:hidden;
+      pointer-events:auto;
+    ">
+      <!-- Spiral holes header -->
+      <div style="background:#e4e4e4;height:20px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;">
+        <div style="width:9px;height:9px;border-radius:50%;background:#c8c8c8;box-shadow:inset 0 1px 2px rgba(0,0,0,0.18);"></div>
+        <div style="width:9px;height:9px;border-radius:50%;background:#c8c8c8;box-shadow:inset 0 1px 2px rgba(0,0,0,0.18);"></div>
+        <div style="width:9px;height:9px;border-radius:50%;background:#c8c8c8;box-shadow:inset 0 1px 2px rgba(0,0,0,0.18);"></div>
+        <div style="width:9px;height:9px;border-radius:50%;background:#c8c8c8;box-shadow:inset 0 1px 2px rgba(0,0,0,0.18);"></div>
+        <div style="width:9px;height:9px;border-radius:50%;background:#c8c8c8;box-shadow:inset 0 1px 2px rgba(0,0,0,0.18);"></div>
+        <div style="width:9px;height:9px;border-radius:50%;background:#c8c8c8;box-shadow:inset 0 1px 2px rgba(0,0,0,0.18);"></div>
+      </div>
+      <!-- Lined paper — no overflow:auto, no max-height, just displays fully -->
+      <div style="
+        background:#fff;
+        background-image:repeating-linear-gradient(transparent,transparent 24px,#daeaf7 24px,#daeaf7 25px);
+        background-size:100% 25px;
+        padding:14px 20px 18px;
+      ">
+        <p style="font-family:'DM Mono',monospace;font-size:9px;color:#bbb;letter-spacing:0.1em;margin-bottom:9px;text-transform:uppercase;">Dear Galileo 2025,</p>
+        <p id="letterMsg" style="font-family:'Caveat',cursive;font-size:clamp(0.95rem,3.8vw,1.1rem);line-height:1.75;color:#1a1a1a;white-space:pre-line;">Loading…</p>
+        <p style="font-family:'Caveat',cursive;font-size:1rem;color:#666;margin-top:14px;text-align:right;font-weight:600;">— Sir Ram ✦</p>
+      </div>
+    </div>
+
+    <!-- Swipe hint -->
+    <p id="swipeHint" style="position:relative;z-index:2;font-family:'Libre Baskerville',serif;font-style:italic;font-size:0.82rem;color:rgba(232,216,176,0);margin-top:12px;transition:color 0.8s ease 1.4s;">swipe to continue →</p>
+  </div>
+</section>
+
+<!-- ═══ SLIDE 23: FINALE ═══ -->
+<section class="card" data-id="23">
+  <div class="scenebg"></div>
+  <svg class="mountain" style="bottom:22%;" viewBox="0 0 400 130" preserveAspectRatio="none"><path d="M0,130 L0,90 Q45,42 88,78 Q130,18 170,72 Q208,24 250,72 Q288,30 328,75 Q362,45 400,82 L400,130 Z" fill="rgba(70,90,55,0.22)"/></svg>
+
+  <div style="position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 2rem;text-align:center;">
+    <!-- Floating notepad -->
+    <div class="notepad afloat" style="width:min(300px,85vw);padding:2rem 2rem 2rem 2.4rem;position:relative;transform:rotate(-0.8deg);">
+      <div class="notepad-spiral"><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div><div class="spiral-ring"></div></div>
+      <div class="torn-edge"></div>
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 5px,var(--tan) 5px,var(--tan) 6px);opacity:0.4;"></div>
+      <p style="font-family:'DM Mono',monospace;font-size:9px;color:var(--sage);letter-spacing:0.16em;text-transform:uppercase;margin-bottom:12px;">Section Galileo · 2025</p>
+      <p style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:clamp(0.9rem,3.8vw,1.15rem);line-height:1.65;color:var(--text-dk);">"Someday, when life becomes confusing or difficult, I hope you remember that once, inside this classroom, there was someone who believed in your potential.<br/><br/>And if that memory helps you keep moving forward — even just a little —<br/>then everything we shared in this class was worth it."</p>
+      <div style="width:32px;height:1.5px;background:var(--sage);margin:14px 0;"></div>
+      <p style="font-family:'Caveat',cursive;font-size:1.1rem;color:var(--sage);font-weight:600;">— Sir Ram</p>
+      <p style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-lt);margin-top:10px;letter-spacing:0.08em;">— Sir Ram · Section Galileo · 2025</p>
+      <span style="position:absolute;top:14px;right:18px;font-size:1.1rem;color:var(--pink);animation:starSpin 7s linear infinite;">✳</span>
+      <span style="position:absolute;bottom:18px;right:22px;font-size:0.9rem;color:var(--gold);animation:starSpin 10s linear infinite reverse;">★</span>
+    </div>
+
+    <p style="font-family:'Caveat',cursive;font-size:0.85rem;color:rgba(242,237,224,0.4);margin-top:0.5rem;margin-bottom:0.5rem;letter-spacing:0.05em;">made with love by Sir Ram 🌿</p>
+    <button id="rBtn" style="margin-top:1.6rem;padding:9px 24px;border-radius:50px;border:1.5px solid var(--tan);background:var(--paper);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-md);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.1);transition:background 0.2s;z-index:20;position:relative;pointer-events:auto;">Watch Again</button>
+
+  </div>
+  <div id="conf" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6;"></div>
+  <div class="grain"></div>
+</section>
+
+</div><!-- end story -->
+
+<!-- Lightbox -->
+<div id="lb" style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:background 0.3s ease;" onclick="closeLb()">
+  <img id="lbImg" src="" style="max-width:92vw;max-height:88vh;border-radius:6px;object-fit:contain;transform:scale(0.7);opacity:0;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.3s ease;box-shadow:0 20px 60px rgba(0,0,0,0.6);cursor:zoom-out;"/>
+  <button onclick="closeLb()" style="position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:50%;background:rgba(242,237,224,0.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s ease;" id="lbX">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3a2a10" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<!-- Background music -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="photograph.mp3" type="audio/mpeg"/>
+</audio>
+
+<!-- Nav -->
+<div id="nav"><div id="nPrev"></div><div id="nNext"></div></div>
+
+<!-- Controls -->
+<div id="ctrl">
+  <button class="cbtn hide" id="bBtn"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>Back</button>
+  <button class="cbtn" id="nBtn">Next<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+// ── DATA ──
+// ── DATA ──
+const CLASS_LETTER = `In physics we learned that motion begins with a push, momentum keeps things moving, and a small impulse can change a path. I hope something we shared in this class becomes that small push that helps you move toward where you're meant to be.\n\nI came to your class thinking my role was to teach, but somewhere along the way I realized I was also learning — from your questions, your ideas, and the way you see things. Thank you for letting me be part of your journey, even just for a while.`;
+
+// ── Memory photos ──
+const MEMORIES = {
+  jan1:'https://drive.google.com/thumbnail?id=1bwKXhkh92TtlqKkqndqU3qeSbdNR4N0M&sz=w800',
+  jan2:'https://drive.google.com/thumbnail?id=1WosdIJmf14V66HSBxWx2gsaQr0MoB_m4&sz=w800',
+  jan3:'https://drive.google.com/thumbnail?id=19EjSZyCGo-UXf0cMu-j-RouJjgzSbjm-&sz=w800',
+  feb1:'https://drive.google.com/thumbnail?id=1EHJtU1xIGkZL8eUWO6_9WO7Biav4C2vl&sz=w800',
+  feb2:'https://drive.google.com/thumbnail?id=19BuOcLSBMNS0BB8B_DhTfyYvHKwm3tRH&sz=w800',
+  feb3:'https://drive.google.com/thumbnail?id=1ubLo7g5DdLFm8V8dvKRg8uwLuMafk1yX&sz=w800',
+  feb4:'https://drive.google.com/thumbnail?id=1GKX4cDPtM83VqLG80ZLmnsoymoAUFYB2&sz=w800',
+  feb5:'https://drive.google.com/thumbnail?id=1dKA9yvUgcE6eQ92-8C0jH47Q8LKJYHov&sz=w800',
+  feb6:'https://drive.google.com/thumbnail?id=1NjP4xQUITN517UIQvo8YMp3uUaIy63QQ&sz=w800',
+  mar1:'https://drive.google.com/thumbnail?id=1DrUJML4ZWDWfiefNZtEd06NlX8R084SO&sz=w800',
+  mar2:'https://drive.google.com/thumbnail?id=13VcdgdtGyP3D4VDDPIZjkm67Bt1mKBQd&sz=w800',
+  mar3:'https://drive.google.com/thumbnail?id=1ubn_bHIwCK4RWxOi-qKVNmDowHV1Dmeq&sz=w800',
+  mar4:'https://drive.google.com/thumbnail?id=1UaTy0eM6uGqzYGiKZrWOORE-w3a_Z-mf&sz=w800',
+  mar5:'https://drive.google.com/thumbnail?id=1GG1r6ecHcp48zi0-le0MPbYcd6otpeWx&sz=w800',
+  mar6:'https://drive.google.com/thumbnail?id=1Z5XdKpGleuoZO5zvsGAYs4Ag2aHxrfsA&sz=w800',
+};
+
+// ── IMAGE HELPERS ──
+function iLoad(img,skelId){
+  img.style.opacity='1';
+  const s=document.getElementById(skelId);
+  if(s)s.classList.add('gone');
+}
+function iErr(img,skelId){
+  const s=document.getElementById(skelId);
+  if(s){s.style.animation='none';s.style.background='#3d4a30';}
+  img.style.opacity='0';
+}
+
+// ── MEMORY LOADER ──
+function loadMemories(){
+  Object.entries(MEMORIES).forEach(([key,src])=>{
+    const img=document.getElementById('img_'+key);
+    const skel=document.getElementById('sk_'+key);
+    if(!img)return;
+    if(src){
+      img.src=src;
+    } else {
+      if(skel){skel.style.animation='none';skel.style.background='#3d4a30';}
+    }
+  });
+  const lm=document.getElementById('letterMsg');
+  if(lm)lm.textContent=CLASS_LETTER;
+}
+
+// ── STORY ENGINE ──
+const cards=document.querySelectorAll('.card');
+const TOTAL=cards.length;
+let cur=0, autoT=null, inT=false;
+const DUR=7000; // 7 seconds per slide
+// All slides auto-advance after 7 seconds
+
+// ── Photo slide IDs (typewriter + 5s after finish) ──
+var PHOTO_SLIDES=[4,5,6,8,9,10,11,12,13,15,16,17,18,19,20];
+
+// ── JS-driven countdown timer (pauseable) ──
+var timerInterval=null;
+var timerElapsed=0;
+var timerPaused=false;
+var timerRunning=false;
+var timerDuration=7000; // dynamic — set per slide
+
+function buildBars(){
+  const c=document.getElementById('pBars');
+  c.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const s=document.createElement('div');
+    s.className='pseg';
+    s.innerHTML='<div class="pfill" id="pf'+i+'"></div>';
+    c.appendChild(s);
+  }
+}
+
+function updCtrl(){
+  const bb=document.getElementById('bBtn');
+  if(bb)bb.classList.toggle('hide',cur===0);
+  const nb=document.getElementById('nBtn');
+  if(!nb)return;
+  if(cur===TOTAL-1){
+    nb.innerHTML='<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>Again';
+  } else {
+    nb.innerHTML='Next<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+  }
+  // Update slide counter
+  var sc=document.getElementById('slideCounter');
+  if(sc) sc.textContent=(cur+1)+' / '+TOTAL;
+}
+
+function setBarWidth(idx, pct){
+  var f=document.getElementById('pf'+idx);
+  if(f)f.style.width=pct+'%';
+}
+
+function updBars(){
+  for(var i=0;i<TOTAL;i++){
+    if(i<cur){
+      setBarWidth(i,100);
+    } else if(i===cur){
+      setBarWidth(i, timerRunning ? (timerElapsed/timerDuration)*100 : 0);
+    } else {
+      setBarWidth(i,0);
+    }
+  }
+}
+
+function stopTimer(){
+  clearInterval(timerInterval);
+  timerInterval=null;
+  timerRunning=false;
+  timerElapsed=0;
+}
+
+function startTimer(){
+  stopTimer();
+  if(cur>=TOTAL-1)return;
+  timerElapsed=0;
+  timerRunning=true;
+  // Photo slides: timer starts AFTER typewriter finishes + 5s pause
+  // Other slides: 7s fixed
+  if(PHOTO_SLIDES.indexOf(cur)!==-1){
+    // Don't run timer yet — typewriteNote will call startTimerNow() when done
+    return;
+  }
+  startTimerNow(DUR);
+}
+
+function startTimerNow(duration){
+  stopTimer();
+  if(cur>=TOTAL-1)return;
+  timerElapsed=0;
+  timerRunning=true;
+  timerDuration=duration;
+  var TICK=50;
+  timerInterval=setInterval(function(){
+    if(timerPaused)return;
+    timerElapsed+=TICK;
+    var pct=Math.min((timerElapsed/timerDuration)*100,100);
+    setBarWidth(cur,pct);
+    if(timerElapsed>=timerDuration){
+      stopTimer();
+      goTo(cur+1,'fwd');
+    }
+  },TICK);
+}
+
+function pauseTimer(){
+  if(!timerRunning||timerPaused)return;
+  timerPaused=true;
+
+}
+
+function resumeTimer(){
+  if(!timerPaused)return;
+  timerPaused=false;
+
+}
+
+function forceVisible(idx){
+  // Force all animated elements visible — CSS animations only fire once
+  const sel='#story .card[data-id="'+idx+'"] .as1,'
+           +'#story .card[data-id="'+idx+'"] .as2,'
+           +'#story .card[data-id="'+idx+'"] .as3,'
+           +'#story .card[data-id="'+idx+'"] .as4,'
+           +'#story .card[data-id="'+idx+'"] .awu';
+  document.querySelectorAll(sel).forEach(el=>{
+    el.style.animation='none';
+    el.style.opacity='1';
+    el.style.transform='translateY(0) scale(1)';
+  });
+}
+
+function goTo(idx,dir){
+  dir=dir||'fwd';
+  if(inT||idx<0||idx>=TOTAL)return;
+  inT=true;
+  const prev=cards[cur], next=cards[idx];
+  prev.classList.remove('active');
+  prev.style.animation=dir==='fwd'
+    ?'exitL 0.55s ease forwards'
+    :'exitR 0.55s ease forwards';
+  next.style.opacity='1';
+  next.style.pointerEvents='auto';
+  next.style.animation=dir==='fwd'
+    ?'enterR 0.55s ease forwards'
+    :'enterL 0.55s ease forwards';
+  setTimeout(function(){
+    prev.style.animation='';prev.style.opacity='';prev.style.pointerEvents='';
+    next.style.animation='';next.classList.add('active');
+    cur=idx;
+    window._cur=idx;
+    inT=false;  // ← reset BEFORE any other calls so nothing gets stuck
+    updCtrl();
+    updBars();
+    forceVisible(idx);
+    typewriteNote(idx);
+    // Restart Ken Burns on photo slides
+    var kbImgs=document.querySelectorAll('#story .card[data-id="'+idx+'"] .kb-img, #story .card[data-id="'+idx+'"] .stu-zoom img');
+    kbImgs.forEach(function(img){img.style.animation='none';void img.offsetWidth;img.style.animation='kenBurns 7s ease-out forwards';});
+    clearTimeout(autoT);
+    // Start music on slide 1 (group photo polaroid)
+    if(idx===1)startMusicOnSlide1();
+    // Envelope → reset when leaving
+    if(idx!==21&&idx!==22)resetEnv();
+    // Letter animation
+    if(idx===22)setTimeout(animateLetter,300);
+    // Finale confetti
+    if(idx===23){
+      const cf=document.getElementById('conf');
+      if(cf)cf.innerHTML='';
+      setTimeout(doConfetti,400);
+    }
+    // Auto-advance for non-interactive slides
+    startTimer();
+  },400);
+}
+
+function nextS(){
+  if(cur===TOTAL-1){
+    // Reset everything and restart
+    clearTimeout(autoT);
+    cards.forEach(function(c){
+      c.classList.remove('active');
+      c.style.animation='';
+      c.style.opacity='';
+      c.style.pointerEvents='';
+    });
+    resetEnv();
+    const cf=document.getElementById('conf');if(cf)cf.innerHTML='';
+    cur=0;
+    cards[0].classList.add('active');
+    updCtrl();updBars();
+    startTimer();
+  } else {
+    goTo(cur+1,'fwd');
+  }
+}
+function prevS(){if(cur>0)goTo(cur-1,'bck');}
+
+function doConfetti(){
+  const c=document.getElementById('conf');
+  if(!c)return;
+  const cols=['#5c6b4a','#c8a840','#e8948a','#a8c8a0','#d4aa60','#f2ede0'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    const sz=4+Math.random()*7;
+    p.style.cssText='position:absolute;width:'+sz+'px;height:'+sz+'px;'
+      +'border-radius:'+(Math.random()>.4?'50%':'2px')+';'
+      +'background:'+cols[i%cols.length]+';'
+      +'left:'+Math.random()*100+'%;bottom:0;'
+      +'animation:confPop '+(0.9+Math.random()*1.4)+'s ease-out forwards;'
+      +'animation-delay:'+Math.random()*2+'s;';
+    c.appendChild(p);
+    setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p);},4000);
+  }
+}
+
+// ── ENVELOPE ──
+let envOpened=false;
+function openEnv(){
+  if(envOpened)return;
+  envOpened=true;
+  const stage=document.getElementById('envStage');
+  if(stage){stage.classList.remove('shaking');void stage.offsetWidth;stage.classList.add('shaking','opened');}
+  setTimeout(function(){
+    const flap=document.getElementById('envFlapEl');
+    if(flap)flap.style.transform='rotateX(-175deg)';
+    const h=document.getElementById('envHeading');
+    if(h){h.style.opacity='0';h.style.transform='translateY(-10px)';}
+    const hint=document.getElementById('tapHint');
+    if(hint)hint.style.opacity='0';
+  },720);
+  setTimeout(function(){
+    const l=document.getElementById('envLetterEl');
+    if(l){l.style.opacity='1';l.style.transform='translateX(-50%) translateY(-55px)';}
+  },1100);
+  setTimeout(function(){goTo(22,'fwd');},1650);
+}
+
+function animateLetter(){
+  const letter=document.getElementById('openLetter');
+  const hint=document.getElementById('swipeHint');
+  if(letter){
+    letter.style.pointerEvents='auto';
+    letter.style.transition='none';
+    letter.style.opacity='0';
+    letter.style.transform='translateY(100%)';
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        letter.style.transition='transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.5s ease';
+        letter.style.transform='translateY(0)';
+        letter.style.opacity='1';
+      },60);
+    });
+  }
+  if(hint){
+    setTimeout(function(){hint.style.color='rgba(232,216,176,0.62)';},1600);
+  }
+}
+
+function resetEnv(){
+  envOpened=false;
+  const stage=document.getElementById('envStage');
+  if(stage)stage.classList.remove('opened','shaking');
+  const flap=document.getElementById('envFlapEl');
+  if(flap){flap.style.transition='none';flap.style.transform='rotateX(0deg)';setTimeout(function(){flap.style.transition='transform 0.72s cubic-bezier(0.4,0,0.2,1)';},60);}
+  const l=document.getElementById('envLetterEl');
+  if(l){l.style.transition='none';l.style.opacity='0';l.style.transform='translateX(-50%) translateY(20px)';setTimeout(function(){l.style.transition='transform 0.65s ease,opacity 0.3s ease';},60);}
+  const h=document.getElementById('envHeading');
+  if(h){h.style.transition='none';h.style.opacity='1';h.style.transform='translateY(0)';setTimeout(function(){h.style.transition='opacity 0.4s ease,transform 0.4s ease';},60);}
+  const hint=document.getElementById('tapHint');
+  if(hint){hint.style.transition='none';hint.style.opacity='1';setTimeout(function(){hint.style.transition='opacity 0.4s ease';},60);}
+  const letter=document.getElementById('openLetter');
+  if(letter){letter.style.pointerEvents='none';letter.style.transition='none';letter.style.opacity='0';letter.style.transform='translateY(100%)';}
+  const sh=document.getElementById('swipeHint');
+  if(sh)sh.style.color='rgba(232,216,176,0)';
+}
+
+// ── LIGHTBOX ──
+let lbOpen=false;
+function zoomImg(src){
+  if(!src)return;
+  lbOpen=true;clearTimeout(autoT);
+  const lb=document.getElementById('lb');
+  const img=document.getElementById('lbImg');
+  const x=document.getElementById('lbX');
+  if(!lb||!img)return;
+  img.src=src;lb.style.pointerEvents='auto';lb.style.background='rgba(0,0,0,0.88)';
+  requestAnimationFrame(function(){img.style.transform='scale(1)';img.style.opacity='1';if(x)x.style.opacity='1';});
+}
+function closeLb(){
+  if(!lbOpen)return;lbOpen=false;
+  const lb=document.getElementById('lb');
+  const img=document.getElementById('lbImg');
+  const x=document.getElementById('lbX');
+  if(!lb||!img)return;
+  img.style.transform='scale(0.7)';img.style.opacity='0';if(x)x.style.opacity='0';
+  lb.style.background='rgba(0,0,0,0)';
+  setTimeout(function(){
+    lb.style.pointerEvents='none';
+    img.src='';
+    startTimer();
+  },350);
+}
+
+// ── MUSIC ──
+// Photograph by Ed Sheeran — starts playing on slide 1 (group photo)
+var bgMusic=null;
+var musicStarted=false;
+
+function initMusic(){
+  bgMusic=document.getElementById('bgMusic');
+  if(bgMusic){
+    bgMusic.volume=0;
+    bgMusic.load();
+  }
+}
+
+function fadeInMusic(){
+  if(!bgMusic)return;
+  var vol=0;
+  var t=setInterval(function(){
+    vol+=0.015;
+    if(vol>=0.80){vol=0.80;clearInterval(t);}
+    bgMusic.volume=vol;
+  },100);
+}
+
+function startMusicOnSlide1(){
+  if(musicStarted||!bgMusic)return;
+  musicStarted=true;
+  bgMusic.volume=0;
+  bgMusic.play().then(function(){
+    fadeInMusic();
+  }).catch(function(){
+    // Autoplay blocked by browser — will retry on next user interaction
+    musicStarted=false;
+  });
+}
+
+// Retry music on any tap/click if not yet started and past slide 0
+function retryMusic(){
+  if(!musicStarted&&window._cur>=1){
+    startMusicOnSlide1();
+  }
+}
+document.addEventListener('click',retryMusic);
+document.addEventListener('touchend',retryMusic,{passive:true});
+
+// ── TYPEWRITER for photo notes ──
+var twTimer=null;
+var twSlide=-1; // which slide is currently typing
+
+function typewriteNote(idx){
+  clearTimeout(twTimer);
+  twSlide=idx;
+  var slide=document.querySelector('#story .card[data-id="'+idx+'"]');
+  if(!slide)return;
+  var el=slide.querySelector('.tw-note');
+  if(!el){
+    // No note on this slide — start timer normally
+    if(PHOTO_SLIDES.indexOf(idx)!==-1) startTimerNow(5000);
+    return;
+  }
+  var fullText=el.getAttribute('data-full');
+  if(!fullText){
+    fullText=el.textContent;
+    el.setAttribute('data-full',fullText);
+  }
+  el.textContent='';
+  var cursor=document.createElement('span');
+  cursor.className='tw-cursor';
+  el.appendChild(cursor);
+  var i=0;
+  var speed=36; // ms per character — adjust for desired typing pace
+  function typeChar(){
+    if(twSlide!==idx)return; // slide changed, abort
+    if(i<fullText.length){
+      el.insertBefore(document.createTextNode(fullText[i]),cursor);
+      i++;
+      twTimer=setTimeout(typeChar,speed);
+    } else {
+      // Typing done — remove cursor
+      if(cursor.parentNode)cursor.parentNode.removeChild(cursor);
+      // If this is a photo slide, now start the 5s countdown
+      if(PHOTO_SLIDES.indexOf(idx)!==-1 && twSlide===idx){
+        startTimerNow(5000);
+      }
+    }
+  }
+  // Small delay so slide transition finishes first
+  twTimer=setTimeout(typeChar,600);
+}
+
+// ── PAUSE ON HOLD ──
+// Touch: hold to pause, release to resume
+document.addEventListener('touchstart',function(e){
+  // Don't pause if tapping a button or interactive element
+  var tag=e.target.tagName;
+  if(tag==='BUTTON'||tag==='A')return;
+  pauseTimer();
+},{passive:true});
+
+document.addEventListener('touchend',function(e){
+  resumeTimer();
+},{passive:true});
+
+document.addEventListener('touchcancel',function(){
+  resumeTimer();
+},{passive:true});
+
+// Mouse: hold to pause (for desktop testing)
+document.addEventListener('mousedown',function(e){
+  var tag=e.target.tagName;
+  if(tag==='BUTTON'||tag==='A')return;
+  pauseTimer();
+});
+document.addEventListener('mouseup',function(){
+  resumeTimer();
+});
+
+// ── EVENTS ──
+document.getElementById('nPrev').addEventListener('click',function(e){e.stopPropagation();prevS();});
+document.getElementById('nNext').addEventListener('click',function(e){e.stopPropagation();nextS();});
+document.getElementById('bBtn').addEventListener('click',function(e){e.stopPropagation();prevS();});
+document.getElementById('nBtn').addEventListener('click',function(e){e.stopPropagation();nextS();});
+document.getElementById('rBtn').addEventListener('click',function(e){e.stopPropagation();nextS();});
+var tx=0;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',function(e){
+  var dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>52){dx<0?nextS():prevS();}
+},{passive:true});
+
+// ── INIT ──
+window.addEventListener('load',function(){
+  buildBars();
+  loadMemories();
+  updCtrl();updBars();
+  initMusic();
+  startTimer(); // start 7s countdown on slide 0
+});
+</script>
+</body>
+</html>
